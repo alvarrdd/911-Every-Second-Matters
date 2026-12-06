@@ -1,33 +1,45 @@
 # 911: Every Second Matters
 
-A fictional emergency call simulator with a browser interface and a console version.
+A fictional emergency-call simulator with a standalone browser interface and a console version.
 
-## Which version to present
+## Run the browser game
 
-The browser interface is the visual version: it uses HTML forms and CSS, with Python handling the game logic and page responses. There is no JavaScript or third-party package. The console version is also available in `main.py`. If your instructor specifically requires a console demonstration, run that version; otherwise, present the browser interface and explain that its decisions and scoring are handled by Python.
+The browser version runs directly from the HTML file. You do not need to start the Python server or install any packages.
 
-## Requirements
+On macOS:
 
-- Python 3 (`python3` on macOS or Linux; `py` or `python` on Windows)
-- No third-party packages are needed.
+1. Download the repository ZIP from GitHub and extract it.
+2. Open Terminal.
+3. Move into the extracted project folder. For example:
 
-The console version uses built-in Python features and has no import statements. The browser server uses Python's standard-library HTTP server and form handling. Neither version needs third-party packages.
+   ```bash
+   cd ~/Downloads/911-Every-Second-Matters-main
+   ```
+
+   If your folder is somewhere else, use its actual path instead.
+
+4. Open the game:
+
+   ```bash
+   open index.html
+   ```
+
+Your default browser will open the game. Keep the `assets` folder in the same project folder as `index.html`; the game uses it for its images and fonts.
 
 ## Run the console version
 
-```text
+On macOS or Linux, open Terminal in the project folder and run:
+
+```bash
 python3 main.py
 ```
 
-Completed-call history is written to `call_history.txt` beside the game scripts. The console version restores its history and statistics at startup. The browser version reads saved results at startup to restore passed levels and progress.
+The console version uses built-in Python features and does not require third-party packages.
 
-## Run the optional browser version
+## Requirements
 
-```text
-python3 server.py
-```
-
-Then open [http://localhost:8000](http://localhost:8000) and leave the server running while you play. The browser UI uses HTML forms and CSS generated/served by Python; it has no JavaScript.
+- Browser version: a modern web browser. No Python server, imports, or third-party packages are required.
+- Console version: Python 3 (`python3` on macOS or Linux; `py` or `python` on Windows).
 
 ## Calls
 
@@ -39,32 +51,21 @@ Then open [http://localhost:8000](http://localhost:8000) and leave the server ru
 
 ## Files
 
-- `main.py` is the standalone, rubric-focused console game. It contains the gameplay helpers and scenario branches so the console version needs no imports.
-- `server.py` serves the optional browser interface and handles form submissions.
-- `web/style.css` styles the browser interface.
-- `scenarios.py` is supplementary scenario and image reference data. `main.py` does not import it because imports are prohibited by the console assignment.
-- `functions.py` contains standalone examples of reusable helper functions. The console game has its own versions so it remains import-free.
-- `assets/images/` contains the supplied title and scenario pictures.
-- `assets/fonts/` contains the supplied font files.
-- `outputs/911_Every_Second_Matters_Project_Report.pdf` is the project report. It is three A4 pages.
+- `index.html` is the standalone browser game. It contains the interface, styles, and browser gameplay logic.
+- `assets/images/` contains the title and scenario pictures used by the browser game.
+- `assets/fonts/` contains the font files used by the browser game.
+- `main.py` is the console version of the game.
+- `server.py` and `web/style.css` are the original Python-served browser implementation.
+- `scenarios.py` is supplementary scenario and image reference data.
+- `functions.py` contains standalone examples of reusable helper functions.
+- `outputs/911_Every_Second_Matters_Project_Report.pdf` is the project report.
 - `voice_script_dispatcher_officer.txt` contains dispatcher and officer lines for voice recording.
-- `call_history.txt` is created after a call is completed.
 
-## Known limitations
+## Notes
 
-- The console version displays the story and choices as text. The browser interface displays the supplied images.
-- The browser and console interfaces are separate implementations, so later scenario edits need to be kept in sync.
-- Call history is plain text stored locally on the computer running the game. It is not shared between devices.
+- The standalone browser game saves its progress in the browser on the computer being used. Progress is not shared between browsers or devices.
+- The console and browser versions are separate implementations, so scenario edits may need to be kept in sync.
 - The scenarios are fictional and are not a substitute for emergency-dispatcher training.
-
-## Source language mix
-
-Measured by source-file bytes, excluding images, fonts, the report, README, and voice script:
-
-- Python: 76.5% (`main.py`, `server.py`, `scenarios.py`, `functions.py`)
-- CSS: 23.5% (`web/style.css`)
-- JavaScript: 0%
-- Separate HTML files: 0% (the Python server generates page markup)
 
 ## Team
 
