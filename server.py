@@ -121,6 +121,42 @@ LEVELS = [
 PLAYER = {"screen": "title", "unlocked": 1, "passed": [], "history": [], "call": 0, "beat": 0, "choices": False, "message": "", "state": {}, "last_choice": 0, "sound": False}
 
 
+def load_saved_progress():
+    try:
+        history_file = open("call_history.txt", "r")
+        saved_lines = history_file.readlines()
+        history_file.close()
+    except FileNotFoundError:
+        return
+    except OSError:
+        return
+
+    for line in saved_lines:
+        fields = line.strip().split("|")
+        if len(fields) == 3:
+            completed = fields[1] in ["Best", "Partial"]
+        elif len(fields) == 5:
+            completed = fields[3] == "1"
+        else:
+            continue
+
+        try:
+            int(fields[2])
+        except ValueError:
+            continue
+
+        if completed:
+            for number in range(len(LEVELS)):
+                if LEVELS[number]["title"] == fields[0]:
+                    if number + 1 not in PLAYER["passed"]:
+                        PLAYER["passed"].append(number + 1)
+                    PLAYER["unlocked"] = max(PLAYER["unlocked"], min(len(LEVELS), number + 2))
+                    break
+
+
+load_saved_progress()
+
+
 def safe(text):
     return escape(str(text)).replace("\n", "<br>")
 
