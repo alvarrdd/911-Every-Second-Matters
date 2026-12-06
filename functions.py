@@ -1,9 +1,3 @@
-"""Standalone examples of simple reusable helpers used in main.py.
-
-These are kept as a separate script for the assignment's requested layout.
-main.py repeats the small helpers so that it runs without any imports.
-"""
-
 def choose(prompt, choices):
     print(prompt)
     for number in range(len(choices)):
