@@ -66,8 +66,8 @@ This requires Python 3. The browser game and console version are separate ways t
 - `server.py` and `web/style.css` — original Python-served browser implementation.
 - `scenarios.py` — supplementary scenario and image reference data.
 - `functions.py` — reusable helper-function examples.
-- `outputs/911_Every_Second_Matters_Project_Report.pdf` — project report.
-- `voice_script_dispatcher_officer.txt` — dispatcher and officer dialogue for voice recording.
+- `911.pptx` — project presentation.
+- `PROJECT_REPORT.md` — project report.
 
 ## Notes
 
