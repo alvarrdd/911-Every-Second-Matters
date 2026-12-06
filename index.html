@@ -333,8 +333,8 @@ function callPage() {
     body += '<section class="response-area"><div class="response-label">YOUR RESPONSE</div><div class="decision-prompt">' +
       safe(beat.question) + '</div><div class="choice-list">';
     beat.choices.forEach((choice,i) => {
-      body += '<button type="button" class="choice-line" data-action="choose" data-value="' + i +
-        '"><span>' + (i+1) + '</span>' + safe(choice[0]) + '</button>';
+      body += '<form><button type="button" class="choice-line" data-action="choose" data-value="' + i +
+        '"><span>' + (i+1) + '</span>' + safe(choice[0]) + '</button></form>';
     });
     body += '</div></section>';
   } else {
