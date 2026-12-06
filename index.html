@@ -276,7 +276,7 @@ function page(body, extraClass="") {
 function titlePage() {
   const art = "assets/images/title-screen.png";
   const hasProgress = PLAYER.passed.length > 0 || PLAYER.unlocked > 1;
-  let body = '<section class="screen title-screen is-active"><img class="title-background" src="' + art + '" alt=""><div class="title-vignette"></div><div class="title-menu"><div class="title-subtitle">EVERY SECOND MATTERS</div>';
+  let body = '<section class="screen title-screen is-active"><img class="title-background" src="' + art + '" alt=""><div class="title-vignette"></div><div class="title-menu">';
   body += button("Start", "start");
   body += button("Continue", "continue", "", !hasProgress);
   body += button("Levels", "levels");
