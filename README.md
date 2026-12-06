@@ -19,7 +19,7 @@ The console version uses built-in Python features and has no import statements. 
 python3 main.py
 ```
 
-Completed-call history is written to `call_history.txt` beside `main.py`. The game reads it next time it starts, so history and statistics persist between runs on the same computer.
+Completed-call history is written to `call_history.txt` beside the game scripts. The console version restores its history and statistics at startup. The browser version reads saved results at startup to restore passed levels and progress.
 
 ## Run the optional browser version
 
