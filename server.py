@@ -177,7 +177,7 @@ def page(body, extra_class=""):
 
 def title_page():
     art = "assets/images/title-screen.png"
-    body = '<section class="screen title-screen is-active"><img class="title-background" src="/' + art + '" alt=""><div class="title-vignette"></div><div class="title-menu"><div class="title-mark">911</div><div class="title-subtitle">EVERY SECOND MATTERS</div>'
+    body = '<section class="screen title-screen is-active"><img class="title-background" src="/' + art + '" alt=""><div class="title-vignette"></div><div class="title-menu"><div class="title-subtitle">EVERY SECOND MATTERS</div>'
     body += button("Start", "start")
     has_progress = bool(PLAYER["passed"]) or PLAYER["unlocked"] > 1
     body += button("Continue", "continue", disabled=not has_progress)
