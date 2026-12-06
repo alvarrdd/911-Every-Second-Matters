@@ -1,9 +1,3 @@
-"""Scenario reference data adapted from the supplied scenario document.
-
-Playable dialogue and branching are implemented directly in main.py because
-the assignment prohibits imports. Image paths below point to included assets.
-"""
-
 scenarios = [
     {"title": "Silent Emergency", "difficulty": "Hard", "image": "assets/images/scenario1/hiding_under_bed.jpg", "characters": ["A woman hiding under a bed", "Her abusive partner", "Dispatcher", "Responding officers"], "key_events": ["Silent 911 call from Maple Court, Unit unknown", "Three knocks establish a signal", "Calm male voice claims the call was accidental", "Dispatcher relays that the victim may be hidden in the bedroom"], "endings": ["Heard in Time", "Too Many Seconds", "The Quiet Line"]},
     {"title": "Trapped on the Balcony", "difficulty": "Very Hard", "image": "assets/images/scenario2/daniel_balcony.jpg", "images": ["assets/images/scenario2/neighbor_balcony.jpg", "assets/images/scenario2/daniel_balcony.jpg"], "characters": ["Daniel, age 10", "Mrs. Anna", "Two burglars", "Dispatcher"], "key_events": ["Daniel hides on a wet third-floor balcony during a burglary", "Mrs. Anna offers help from the neighboring balcony", "A burglar uses Daniel's name and Mrs. Anna recognizes his voice", "Dispatch coordinates safe actions until officers arrive"], "endings": ["Quiet Until They Came", "He Knew My Name", "The Wet Rail"]},
