@@ -61,8 +61,8 @@ Then open [http://localhost:8000](http://localhost:8000) and leave the server ru
 
 Measured by source-file bytes, excluding images, fonts, the report, README, and voice script:
 
-- Python: 76.2% (`main.py`, `server.py`, `scenarios.py`, `functions.py`)
-- CSS: 23.8% (`web/style.css`)
+- Python: 76.5% (`main.py`, `server.py`, `scenarios.py`, `functions.py`)
+- CSS: 23.5% (`web/style.css`)
 - JavaScript: 0%
 - Separate HTML files: 0% (the Python server generates page markup)
 
