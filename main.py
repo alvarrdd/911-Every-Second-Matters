@@ -1,5 +1,3 @@
-"""911 Every Second Matters. Run with: python3 main.py"""
-
 history = []
 stats = {"points": 0, "completed": 0, "successes": 0, "mistakes": 0}
 
