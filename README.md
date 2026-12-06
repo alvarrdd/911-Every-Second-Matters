@@ -1,47 +1,55 @@
 # 911: Every Second Matters
 
-A fictional emergency-call simulator with a standalone browser interface and a console version.
+A fictional emergency-call simulator where every decision can change the outcome.
 
-## Run the browser game
+## Play online
 
-The browser version runs directly from the HTML file. You do not need to start the Python server or install any packages.
+**Open the game:** https://alvarrdd.github.io/911-Every-Second-Matters/
 
-On macOS:
+Once GitHub Pages has finished deploying the project, you can play directly in your browser. No download, Terminal commands, Python, or server is needed.
 
-1. Download the repository ZIP from GitHub and extract it.
-2. Open Terminal.
-3. Move into the extracted project folder. For example:
+If the link is not available yet, the repository owner needs to enable GitHub Pages:
 
-   ```bash
-   cd ~/Downloads/911-Every-Second-Matters-main
-   ```
+1. Open the repository on GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+4. Select branch **main** and folder **/(root)**.
+5. Click **Save** and wait for GitHub Pages to finish building the site.
 
-   If your folder is somewhere else, use its actual path instead.
+After the first setup, updates pushed to the `main` branch are published automatically.
 
-4. Open the game:
+## Run the browser game on your computer
 
-   ```bash
-   open index.html
-   ```
+The browser version is a standalone HTML game. It does not require Python, a local server, imports, or third-party packages.
 
-Your default browser will open the game. Keep the `assets` folder in the same project folder as `index.html`; the game uses it for its images and fonts.
+1. Open the repository on GitHub.
+2. Click **Code → Download ZIP**.
+3. Extract the downloaded ZIP file.
+4. Open the extracted project folder.
+5. Double-click `index.html`.
+
+On macOS, you can also open it using Terminal:
+
+```bash
+cd ~/Downloads/911-Every-Second-Matters-main
+open index.html
+```
+
+If you extracted the folder somewhere else, replace the path with its actual location.
+
+**Important:** Keep the `assets` folder in the same project folder as `index.html`. The game needs those files for its images and fonts.
 
 ## Run the console version
 
-On macOS or Linux, open Terminal in the project folder and run:
+If you want to run the Python console version instead, open Terminal in the project folder and run:
 
 ```bash
 python3 main.py
 ```
 
-The console version uses built-in Python features and does not require third-party packages.
+This requires Python 3. The browser game and console version are separate ways to play.
 
-## Requirements
-
-- Browser version: a modern web browser. No Python server, imports, or third-party packages are required.
-- Console version: Python 3 (`python3` on macOS or Linux; `py` or `python` on Windows).
-
-## Calls
+## Scenarios
 
 1. Silent Emergency
 2. Trapped on the Balcony
@@ -49,22 +57,22 @@ The console version uses built-in Python features and does not require third-par
 4. The Party Call
 5. The Crying House
 
-## Files
+## Project files
 
-- `index.html` is the standalone browser game. It contains the interface, styles, and browser gameplay logic.
-- `assets/images/` contains the title and scenario pictures used by the browser game.
-- `assets/fonts/` contains the font files used by the browser game.
-- `main.py` is the console version of the game.
-- `server.py` and `web/style.css` are the original Python-served browser implementation.
-- `scenarios.py` is supplementary scenario and image reference data.
-- `functions.py` contains standalone examples of reusable helper functions.
-- `outputs/911_Every_Second_Matters_Project_Report.pdf` is the project report.
-- `voice_script_dispatcher_officer.txt` contains dispatcher and officer lines for voice recording.
+- `index.html` — standalone browser game, including its interface, styles, and gameplay logic.
+- `assets/images/` — title and scenario images.
+- `assets/fonts/` — fonts used by the browser game.
+- `main.py` — console version of the game.
+- `server.py` and `web/style.css` — original Python-served browser implementation.
+- `scenarios.py` — supplementary scenario and image reference data.
+- `functions.py` — reusable helper-function examples.
+- `outputs/911_Every_Second_Matters_Project_Report.pdf` — project report.
+- `voice_script_dispatcher_officer.txt` — dispatcher and officer dialogue for voice recording.
 
 ## Notes
 
-- The standalone browser game saves its progress in the browser on the computer being used. Progress is not shared between browsers or devices.
-- The console and browser versions are separate implementations, so scenario edits may need to be kept in sync.
+- The standalone browser game stores progress in the browser on the device being used. Progress is not automatically shared between browsers or devices.
+- The browser and console versions are separate implementations, so changes to scenarios may need to be made in both.
 - The scenarios are fictional and are not a substitute for emergency-dispatcher training.
 
 ## Team
