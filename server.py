@@ -150,8 +150,12 @@ def load_saved_progress():
                 if LEVELS[number]["title"] == fields[0]:
                     if number + 1 not in PLAYER["passed"]:
                         PLAYER["passed"].append(number + 1)
-                    PLAYER["unlocked"] = max(PLAYER["unlocked"], min(len(LEVELS), number + 2))
                     break
+
+    next_level = 1
+    while next_level in PLAYER["passed"]:
+        next_level += 1
+    PLAYER["unlocked"] = min(len(LEVELS), next_level)
 
 
 load_saved_progress()
@@ -354,7 +358,7 @@ class GameHandler(BaseHTTPRequestHandler):
         elif action == "start-level":
             try:
                 number = int(value)
-                if number < PLAYER["unlocked"]:
+                if 0 <= number < PLAYER["unlocked"]:
                     begin_call(number)
             except ValueError:
                 PLAYER["screen"] = "levels"
