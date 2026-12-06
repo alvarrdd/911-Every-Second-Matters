@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>911: Every Second Matters</title>
+<style>
+:root {
+  --ink: #070b11;
+  --blue-black: #0b1119;
+  --paper: #ecebe5;
+  --muted: #9aa4ad;
+  --rule: rgba(236, 235, 229, .24);
+  --red: #a84449;
+  --amber: #b69a6b;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+  --body: Georgia, "Times New Roman", serif;
+  --title: "Libre Baskerville", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; background: var(--ink); color: var(--paper); }
+body { font-family: var(--body); }
+button { color: inherit; font: inherit; }
+button:focus-visible { outline: 1px solid var(--amber); outline-offset: 4px; }
+.app-shell { min-height: 100vh; overflow: hidden; }
+.screen { position: fixed; inset: 0; z-index: 0; overflow: auto; visibility: hidden; opacity: 0; transition: opacity .6s ease, visibility 0s linear .6s; background: var(--ink); }
+.screen.is-active { z-index: 1; visibility: visible; opacity: 1; transition: opacity .6s ease; }
+.hidden { display: none !important; }
+
+/* Title */
+.title-screen { display: grid; align-items: center; justify-items: center; padding: clamp(24px, 5vw, 64px); background: #080c12; }
+.title-art { position: absolute; inset: 0; }
+.title-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.title-vignette, .screen-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 53% 44%, transparent 5%, rgba(4, 7, 12, .25) 50%, rgba(4, 7, 12, .86) 100%), linear-gradient(0deg, rgba(4, 7, 12, .68), transparent 60%); }
+.title-menu { position: relative; z-index: 2; display: grid; width: min(300px, 100%); gap: 0; border-top: 1px solid rgba(255,255,255,.24); }
+.menu-choice, .quiet-choice { min-height: 48px; padding: 0 4px; border: 0; border-bottom: 1px solid rgba(255,255,255,.22); background: transparent; color: #eeeae2; text-align: left; font: 12px var(--mono); letter-spacing: .08em; cursor: pointer; transition: color .2s ease, opacity .2s ease; }
+.menu-choice:hover, .quiet-choice:hover { color: #d2b78a; }
+.menu-choice:disabled { color: #727b84; cursor: default; }
+.sound-choice { display: flex; justify-content: space-between; align-items: center; }
+.sound-choice span { color: var(--amber); }
+
+/* Level select */
+.levels-screen, .help-screen { padding: clamp(25px, 5vw, 72px); background: radial-gradient(ellipse at 50% 0%, #17212b 0%, #0b1119 48%, #070b11 100%); }
+.screen-header { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; margin-bottom: clamp(24px, 5vh, 58px); border-bottom: 1px solid var(--rule); }
+.screen-header h1 { margin: 0 0 18px; font: 400 clamp(30px, 4vw, 48px)/1 var(--title); letter-spacing: -.04em; }
+.quiet-choice { min-height: 34px; border: 0; color: var(--muted); text-align: right; }
+.level-list { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; height: min(66vh, 660px); }
+.level-card { position: relative; min-width: 0; overflow: hidden; padding: 0; border: 1px solid rgba(235,235,228,.18); border-radius: 0; background: #0b1119; text-align: left; cursor: pointer; isolation: isolate; }
+.card-image { position: absolute; inset: 0; z-index: -2; background-image: var(--card-image); background-size: cover; background-position: center; filter: brightness(.48) saturate(.65); transform: scale(1.025); transition: filter .45s ease, transform 2s ease; }
+.level-card:hover .card-image { filter: brightness(.64) saturate(.75); transform: scale(1.07); }
+.card-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(3,6,10,.94), rgba(5,9,14,.08) 66%, rgba(4,7,11,.2)); }
+.card-content { position: absolute; left: 20px; right: 16px; bottom: 22px; display: grid; gap: 11px; }
+.card-number { color: var(--amber); font: 12px var(--mono); letter-spacing: .2em; }
+.card-name { max-width: 190px; font: 400 clamp(17px, 1.7vw, 25px)/1.16 var(--title); }
+.card-lock { position: absolute; top: 18px; right: 15px; display: flex; align-items: center; gap: 6px; color: #d0d1d1; font: 9px var(--mono); letter-spacing: .12em; }
+.lock-icon { position: relative; display: inline-block; width: 9px; height: 7px; margin-top: 3px; border: 1px solid #aeb3b6; background: #929a9f; }
+.lock-icon::before { position: absolute; left: 1px; top: -7px; width: 5px; height: 6px; border: 1px solid #aeb3b6; border-bottom: 0; border-radius: 5px 5px 0 0; content: ""; }
+.level-card.is-locked { border-color: rgba(160,168,175,.12); cursor: not-allowed; }
+.level-card.is-locked .card-image { filter: grayscale(1) brightness(.2) blur(2px); transform: scale(1.06); }
+.level-card.is-locked .card-shade { background: rgba(6,10,15,.56); }
+.level-card.is-locked .card-number { color: #7a8289; }
+.level-card.is-locked .card-name { color: #92989c; }
+
+/* Help */
+.help-copy { position: relative; z-index: 1; width: min(670px, 100%); margin: 8vh auto 0; }
+.help-copy .screen-header { margin-bottom: 30px; }
+.help-copy p { max-width: 620px; color: #d1d4d4; font: 17px/1.72 var(--body); }
+.reset-area { margin-top: 36px; }
+.reset-choice { border-top: 1px solid var(--rule); color: #d5a0a1; }
+.reset-confirm { display: flex; align-items: center; gap: 18px; padding: 14px 0; color: var(--muted); font: 11px var(--mono); }
+.reset-confirm .quiet-choice { color: var(--paper); }
+.reset-confirm .reset-danger { color: #db8586; }
+
+/* Live call */
+.scenario-screen, .ending-screen { isolation: isolate; background: #05080d; }
+.level-image { position: absolute; z-index: -3; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; animation: slow-zoom 44s ease-in-out infinite alternate; filter: saturate(.72) brightness(.77); }
+.level-vignette, .ending-vignette { position: absolute; z-index: -2; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, rgba(4,7,12,.05) 0%, rgba(4,7,12,.32) 53%, rgba(4,7,12,.82) 100%), linear-gradient(0deg, rgba(3,6,10,.91) 0%, rgba(3,6,10,.58) 28%, rgba(3,6,10,.04) 72%, rgba(3,6,10,.46) 100%); }
+.film-grain { position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); background-size: 180px 180px; }
+.light-flicker { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 48% 68%, rgba(197,151,86,.09), transparent 34%); opacity: .7; animation: flicker 8s infinite; }
+.level-1 .level-image { object-position: center 54%; }
+.level-2 .level-image { object-position: center 48%; }
+.level-3 .level-image { object-position: center 45%; }
+.level-4 .level-image { object-position: center 48%; }
+.level-5 .level-image { object-position: center 50%; }
+.level-2 .light-flicker { display: none; }
+.level-topline { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 17px clamp(20px, 4vw, 58px); border-bottom: 1px solid rgba(238,239,238,.2); background: rgba(4,8,13,.26); color: #ebe9e3; font: 10px var(--mono); letter-spacing: .14em; }
+#line-status { color: #d6807e; }
+.narration-panel { position: absolute; inset: 13% 3% 5%; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr); grid-template-rows: minmax(0, 1fr) auto auto auto auto; column-gap: clamp(26px, 5vw, 78px); width: auto; max-height: none; overflow: hidden; padding: 0; background: transparent; border: 0; transform: none; }
+.speaker-name { grid-column: 1; grid-row: 2; align-self: end; margin: 0 0 9px; color: #d2a44e; font: 11px var(--mono); letter-spacing: .08em; }
+.dialogue-lines { grid-column: 1; grid-row: 3 / 6; align-self: end; max-height: 58vh; overflow: auto; padding-right: 12px; color: #f0eee9; font: 16px/1.65 var(--body); scrollbar-color: rgba(226,220,207,.3) transparent; }
+.dialogue-line { width: fit-content; max-width: min(92%, 620px); margin: 0 0 12px; padding: 10px 14px; border: 1px solid rgba(235,235,229,.06); border-radius: 2px 12px 12px 12px; background: rgba(10,13,18,.76); opacity: 0; transition: opacity .3s ease; }
+.dialogue-line:not(.hidden) { opacity: 1; }
+.response-label { grid-column: 2; grid-row: 2; align-self: end; padding: 12px 0 14px; border-top: 1px solid rgba(237,237,233,.2); color: #a5a7aa; font: 10px var(--mono); letter-spacing: .16em; }
+.scenario-screen:not(.choices-visible) .response-label { visibility: hidden; }
+.decision-prompt { grid-column: 2; grid-row: 3; align-self: end; margin: 0 0 13px; color: #d9b05f; font: 15px/1.5 var(--body); }
+.choice-list { grid-column: 2; grid-row: 4; display: grid; align-self: end; gap: 9px; margin: 0 0 14px; }
+.choice-line { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 12px; border: 1px solid rgba(237,237,233,.14); border-radius: 10px; background: rgba(10,13,18,.8); text-align: left; color: #e7e5df; opacity: 0; cursor: pointer; transition: color .2s ease, border-color .2s ease, background .2s ease, opacity .35s ease; }
+.choices-ready .choice-line { opacity: 1; }
+.choice-line:hover { border-color: rgba(213,164,78,.6); background: rgba(17,20,25,.95); color: #fff4dc; }
+.choice-line span { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 5px; background: rgba(0,0,0,.38); color: #e0ad4d; font: 17px var(--mono); }
+.choice-line b { font: 14px/1.45 var(--body); font-weight: 400; }
+.choice-result { grid-column: 2; grid-row: 4; align-self: end; margin: 0 0 16px; padding: 15px; border: 1px solid rgba(237,237,233,.12); border-radius: 8px; background: rgba(10,13,18,.82); color: #e1d6c3; font: 14px/1.55 var(--body); white-space: pre-line; }
+.advance-button { grid-column: 2; grid-row: 5; justify-self: start; margin: 0 0 8px; padding: 8px 0; border: 0; border-bottom: 1px solid rgba(209,171,121,.7); background: transparent; color: #d7b980; font: 10px var(--mono); letter-spacing: .11em; cursor: pointer; }
+
+/* Per-level title and speaker treatments */
+.level-1 .speaker-name, .level-1 .level-title { font-family: "Special Elite", "Courier New", monospace; }
+.level-2 .speaker-name, .level-2 .level-title { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; }
+.level-3 .speaker-name, .level-3 .level-title { font-family: "IM Fell DW Pica", Georgia, serif; }
+.level-4 .speaker-name, .level-4 .level-title { font-family: Oswald, Impact, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.level-4 .speaker-name, .level-4 .ending-quality { color: #cf6567; }
+.level-5 .speaker-name, .level-5 .level-title { font-family: "Cinzel Decorative", Georgia, serif; }
+
+/* Ending */
+.ending-vignette { background: radial-gradient(ellipse at 50% 44%, rgba(4,7,12,.4), rgba(4,7,12,.9) 86%), rgba(3,6,10,.4); }
+.ending-screen .level-image { filter: saturate(.48) brightness(.48); }
+.ending-copy { position: absolute; top: 50%; left: 50%; width: min(680px, calc(100% - 42px)); transform: translate(-50%, -50%); text-align: center; }
+.ending-quality { color: var(--amber); font: 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.ending-copy h1 { margin: 23px 0 15px; color: #f0eee8; font: 400 clamp(30px, 5vw, 58px)/1.16 var(--title); }
+.ending-copy p { margin: 0 auto; max-width: 580px; color: #d6d6d1; font: 16px/1.65 var(--body); }
+.ending-score { display: flex; justify-content: center; gap: 12px; margin: 24px auto 28px; color: #aab0b2; font: 10px var(--mono); letter-spacing: .12em; }
+.ending-score b { color: var(--paper); font-size: 14px; font-weight: 400; }
+.ending-actions { display: flex; justify-content: center; gap: 22px; }
+.ending-button { min-width: 135px; padding: 13px 17px; border: 1px solid rgba(235,235,229,.34); border-radius: 0; background: rgba(4,7,11,.35); color: var(--paper); font: 10px var(--mono); letter-spacing: .1em; cursor: pointer; }
+.ending-button:hover { border-color: var(--amber); color: #e3c591; }
+#next-level { border-color: rgba(168,68,73,.8); color: #e1a4a4; }
+
+@keyframes slow-zoom { from { transform: scale(1); } to { transform: scale(1.075); } }
+@keyframes flicker { 0%, 19%, 21%, 48%, 51%, 100% { opacity: .65; } 20%, 49% { opacity: .78; } 50% { opacity: .56; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+@media (max-width: 850px) {
+  .level-list { grid-template-columns: repeat(5, minmax(180px, 1fr)); overflow-x: auto; height: 68vh; padding-bottom: 8px; }
+  .level-card { min-height: 440px; }
+  .screen-header { position: sticky; top: 0; z-index: 2; background: linear-gradient(var(--blue-black) 74%, transparent); }
+}
+@media (max-width: 760px) {
+  .narration-panel { inset: 76px 14px 14px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; gap: 0; overflow-y: auto; }
+  .speaker-name { grid-column: 1; grid-row: 1; margin-top: 8px; }
+  .dialogue-lines { grid-column: 1; grid-row: 2; align-self: end; max-height: 38vh; padding-right: 0; }
+  .response-label { grid-column: 1; grid-row: 3; padding: 10px 0; }
+  .decision-prompt { grid-column: 1; grid-row: 4; margin-bottom: 10px; font-size: 14px; }
+  .choice-list, .choice-result { grid-column: 1; grid-row: 5; }
+  .advance-button { grid-column: 1; grid-row: 6; }
+  .choice-line { min-height: 48px; grid-template-columns: 34px 1fr; gap: 8px; padding: 6px 8px; }
+  .choice-line span { width: 27px; height: 27px; font-size: 14px; }
+  .choice-line b { font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .title-screen { padding: 24px; }
+  .title-art img { object-position: center 58%; }
+  .title-menu { width: min(250px, 100%); }
+  .levels-screen, .help-screen { padding: 24px 18px; }
+  .level-list { grid-template-columns: repeat(5, minmax(76vw, 1fr)); height: 70vh; gap: 10px; }
+  .level-card { min-height: 0; }
+  .narration-panel { bottom: 12px; width: auto; max-height: none; padding: 0; }
+  .dialogue-lines { font-size: 14px; line-height: 1.55; }
+  .dialogue-line { margin-bottom: 9px; }
+  .decision-prompt { font-size: 14px; }
+  .choice-line { grid-template-columns: 21px 1fr; padding: 8px 0; }
+  .choice-line b { font-size: 12px; }
+  .level-topline { padding: 13px 14px; font-size: 9px; }
+  .ending-copy { width: calc(100% - 32px); }
+  .ending-copy p { font-size: 14px; }
+  .ending-actions { gap: 12px; }
+  .ending-button { min-width: 120px; }
+}
+
+/* Python-served, JavaScript-free screen layout */
+.title-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.title-screen { position: fixed; }
+.title-menu { width: min(330px, calc(100vw - 40px)); padding: 20px 28px 24px; background: rgba(5, 8, 13, .56); border: 1px solid rgba(236,235,229,.2); }
+.title-mark { margin: 0 auto 8px; color: #f2eee5; text-align: center; font: 700 clamp(62px, 11vw, 108px)/.95 Georgia, serif; letter-spacing: -.08em; }
+.title-subtitle { margin: 0 0 24px; color: var(--amber); text-align: center; font: 10px var(--mono); letter-spacing: .28em; }
+.title-menu form, .level-card form, .ending-actions form { margin: 0; }
+.title-menu form button, .screen-header form button { width: 100%; }
+.title-menu form button { text-align: center; }
+.levels-screen, .help-screen { position: fixed; }
+.screen-header form { min-width: 76px; }
+.level-list { overflow-x: auto; }
+.level-card { background-size: cover; background-position: center; }
+.card-number, .card-name { position: absolute; left: 18px; right: 16px; }
+.card-number { top: 18px; }
+.card-name { bottom: 62px; color: var(--paper); font: 400 clamp(17px, 1.7vw, 25px)/1.16 var(--title); }
+.level-card small { position: absolute; top: 20px; right: 16px; color: #b7bdc1; font: 9px var(--mono); letter-spacing: .14em; }
+.card-open { position: absolute; left: 18px; bottom: 18px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--amber); background: transparent; color: var(--paper); font: 10px var(--mono); cursor: pointer; }
+.level-card.is-locked { filter: grayscale(1) brightness(.55); cursor: default; }
+.scenario-screen, .ending-screen { position: fixed; }
+.narration-panel { inset: 13% 3% 7%; grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr); grid-template-rows: minmax(0, 1fr) auto auto; column-gap: clamp(26px, 5vw, 78px); overflow: visible; }
+.speaker-name { grid-column: 1; grid-row: 2; align-self: end; margin: 0 0 10px; color: var(--amber); font: 11px var(--mono); letter-spacing: .1em; }
+.dialogue-lines { grid-column: 1; grid-row: 3; align-self: end; max-height: 47vh; overflow: auto; padding: 20px; border: 1px solid rgba(237,237,233,.18); background: rgba(5,8,13,.7); color: #f0eee9; font: 16px/1.75 var(--body); }
+.response-area { grid-column: 2; grid-row: 2 / 4; align-self: end; padding: 18px 22px; border: 1px solid rgba(237,237,233,.18); background: rgba(5,8,13,.72); }
+.response-label { padding: 0 0 12px; border-top: 0; color: #a5a7aa; font: 10px var(--mono); letter-spacing: .16em; }
+.decision-prompt { margin: 0 0 12px; color: #d9b878; font: 15px/1.5 var(--body); }
+.choice-list { display: grid; gap: 7px; }
+.choice-list form { margin: 0; }
+.choice-line { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 10px; border: 1px solid rgba(237,237,233,.17); border-radius: 2px; background: rgba(10,13,18,.75); color: #e7e5df; text-align: left; font: 14px/1.45 var(--body); cursor: pointer; }
+.choice-line { opacity: 1; }
+.choice-line span { display: grid; width: 27px; height: 27px; place-items: center; background: rgba(0,0,0,.38); color: #e0ad4d; font: 15px var(--mono); }
+.choice-line:hover { border-color: var(--amber); color: #fff4dc; }
+.advance-button { display: inline-block; min-width: 130px; margin-top: 12px; padding: 12px 17px; border: 1px solid rgba(235,235,229,.34); background: rgba(4,7,11,.35); color: var(--paper); text-align: center; text-decoration: none; font: 10px var(--mono); letter-spacing: .1em; cursor: pointer; }
+.status-panel { position: absolute; z-index: 2; top: 12%; right: 3%; width: min(300px, 25vw); padding: 18px 20px; border: 1px solid rgba(237,237,233,.2); background: rgba(7,10,15,.82); color: #c7cbd0; font: 10px var(--mono); letter-spacing: .08em; }
+.status-panel h2 { margin: 0 0 20px; color: var(--paper); font: 10px var(--mono); letter-spacing: .16em; }
+.status-panel p { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0; }
+.status-panel b { color: #e7e5df; font-weight: 400; text-align: right; }
+.status-rule { height: 2px; background: linear-gradient(90deg, #6e9c88 0 20%, #343a43 20%); }
+.status-panel hr { margin: 18px 0; border: 0; border-top: 1px solid rgba(237,237,233,.18); }
+.choice-result { grid-column: 1; grid-row: 1; align-self: end; margin: 0 0 12px; padding: 12px 16px; border-left: 2px solid var(--amber); background: rgba(5,8,13,.74); color: #e1d6c3; font: 14px/1.55 var(--body); }
+.level-footer { position: absolute; left: 3%; right: 3%; bottom: 2%; display: flex; justify-content: space-between; color: #d0d2d2; font: 9px var(--mono); letter-spacing: .1em; }
+.ending-screen .level-image { filter: saturate(.48) brightness(.48); }
+.ending-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.ending-actions .ending-button { display: block; }
+.ending-quality { color: var(--amber); }
+@media (max-width: 760px) {
+  .status-panel { top: 58px; right: 14px; width: min(220px, 48vw); padding: 12px; }
+  .status-panel h2 { margin-bottom: 12px; }
+  .status-panel p { margin: 9px 0; font-size: 8px; }
+  .narration-panel { inset: 80px 14px 34px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+  .speaker-name { order: 1; margin-top: auto; }
+  .dialogue-lines { order: 2; max-height: 33vh; padding: 14px; font-size: 14px; }
+  .choice-result { order: 3; }
+  .response-area { order: 4; padding: 13px; }
+  .decision-prompt { font-size: 14px; }
+  .choice-line { min-height: 45px; font-size: 12px; }
+  .level-footer { font-size: 7px; }
+  .level-footer span:nth-child(2) { display: none; }
+}
+
+</style>
+</head>
+<body>
+<main class="app-shell" id="app"></main>
+<script>
+"use strict";
+const LEVELS = [{"title":"Silent Emergency","image":"assets/images/scenario1/hiding_under_bed.jpg","time":"02:14 AM","beats":[{"speaker":"INCOMING CALL · MAPLE COURT","story":"SYSTEM UPDATE · 02:14. Mobile call. Maple Court Apartments: three floors, 24 units. Unit unknown.\n\nDISPATCHER: ‘911. What is your emergency?’\n\nNothing. Then breathing, fast and very close. Three soft knocks. Then silence. The line has been open for 30 seconds.","question":"The knocks might be a signal, or the phone against a wall. How do you respond?","choices":[["Whisper calmly: ‘If you need help, knock once for yes.’","One knock. Asked if someone is there with her, she taps once again.",6,1,0,2,1],["Mute your mic, keep listening, and dispatch to the phone location now.","Units leave sooner. You learn little, but a response is moving.",6,0,0,0,0],["Keep asking in a normal voice what is happening.","Your voice carries from the phone. A floorboard creaks.",-6,2,0,0,-1]]},{"speaker":"RADIO · OFFICERS APPROACHING","story":"A man asks, ‘Who are you talking to?’ The breathing stops. A mattress creaks above the muffled phone.\n\nSYSTEM UPDATE · Officers are 90 seconds out. Floor and unit are unknown. The caller may be hiding under a bed.","question":"Officers need the unit number. What do you ask?","choices":[["Whisper: ‘Tap out your floor, then your unit number.’","She taps ‘2…1…4’. Officers have Unit 214.",8,0,0,3,1],["Stay silent; contact the manager and check prior calls.","Unit 214 is confirmed, but time is lost.",6,0,1,2,0],["Whisper that police are coming so he stops.","‘Police? Who did you tell?’ The warning provokes him.",-10,3,0,0,-2]]},{"speaker":"CALLER · MALE VOICE, CALM","story":"The phone is picked up. A pleasant, relaxed voice says: ‘Sorry. My girlfriend’s phone keeps dialing by itself. Everything’s fine. Cancel anyone you sent.’\n\nSYSTEM UPDATE · Officers are 40 seconds out. He sounds completely credible.","question":"Do you keep units coming?","choices":[["Keep the line open and let units continue.","He sets the phone down. Officers keep coming.",10,0,0,0,1],["Ask him to put her on the phone.","‘She’s asleep.’ Footsteps move toward the bed.",2,1,0,0,0],["Accept his explanation and cancel units.","The line goes quiet. Officers turn around in the stairwell.",-15,3,2,0,-2]]},{"speaker":"SYSTEM · OFFICERS REQUESTING INFORMATION","story":"A knock at the apartment door. The man greets officers in the same pleasant voice. Your line is still open. Officers need to know what may be behind the bedroom door.","question":"What do you relay?","choices":[["Relay that the phone is in the bedroom, the caller may be hidden, and the suspect is calm and denying.","Officers separate him from the bedroom and find her under the bed.",10,0,0,1,1],["Ask officers to wait outside for backup because he sounds calm.","Two minutes pass with her alone in the bedroom.",3,1,2,0,0],["Tell the caller to call out to officers.","Her voice reaches the man first.",-8,2,0,0,-1]]}]},{"title":"Trapped on the Balcony","image":"assets/images/scenario2/daniel_balcony.jpg","time":"05:40 PM","beats":[{"speaker":"INCOMING CALL · 12 LINDEN STREET","story":"SYSTEM UPDATE · 17:40. Dusk, heavy rain. 12 Linden Street, Apt 3B, third floor. Units ETA five minutes.\n\nDANIEL, whispering: ‘There are men in my house. I’m ten. I’m on the balcony.’ Drawers and glass break inside.","question":"Daniel asks whether to go to Mrs. Anna’s neighboring balcony. What do you tell him?","choices":[["Tell him to climb to her balcony now.","Daniel climbs onto the wet rail. The door handle rattles; he freezes outside.",-8,2,0,1,0],["Tell him to move away from the railing, hide, and stay quiet.","He crouches behind a planter. The handle rattles once and stops.",8,0,0,1,1],["Tell him to go inside and lock himself in a room.","He opens the door beside a burglar. Daniel is shoved down; the men run.",-8,3,0,1,-1]]},{"speaker":"CALLER · MRS. ANNA","story":"MRS. ANNA, whispering from next door: ‘Daniel? Are you okay? Come to my apartment!’ The balconies are side by side, with a gap and a wet railing. A shadow moves behind the glass door. Units are three minutes away.","question":"How do you use the neighbor’s help?","choices":[["Ask Mrs. Anna to enter with her key.","A burglar meets her in the hallway and shoves her into the wall.",-4,2,0,1,-1],["Ask her to stay in her locked apartment and keep talking to Daniel.","Her calm voice keeps Daniel still and hidden.",10,0,0,1,1],["Ask her to go downstairs and find help.","She leaves the balcony. Daniel is alone, and she is pushed aside in the stairwell.",2,1,1,0,-1]]},{"speaker":"CALLER · MRS. ANNA, BARELY A BREATH","story":"A gentle tap on the glass. A warm male voice says: ‘Daniel? Your dad sent me to get you.’\n\nMRS. ANNA: ‘I know that voice. He lives in our building.’ Units are two minutes out. The man knows Daniel’s name.","question":"What do you tell Daniel?","choices":[["Tell Daniel not to answer or open; keep the phone silent.","The man waits, then moves away.",10,0,0,1,1],["Ask Daniel to whisper his dad’s name.","The man guesses ‘Frank’ and knows Daniel is just behind the door.",-4,2,0,0,-1],["Ask Mrs. Anna to shout a warning.","Mrs. Anna reveals herself. The man tells her to mind her business.",2,1,0,0,-1]]},{"speaker":"RADIO · OFFICERS INBOUND","story":"DANIEL: ‘They’re leaving. One of them stopped outside. He’s looking up.’ Mrs. Anna sees him watching the balconies. Police are two minutes away.","question":"What should happen now?","choices":[["Keep Daniel hidden and quiet; have Mrs. Anna describe the man from her window.","The description gives officers a name and a door.",10,0,0,2,1],["Tell Daniel to wave to police when they arrive.","Daniel stands in the rain and the man sees him.",2,2,0,0,0],["Send Mrs. Anna outside to warn police.","Mrs. Anna meets the man at the front door.",-5,2,0,0,-1]]}]},{"title":"The Confession","image":"assets/images/scenario3/confession_window.jpg","time":"01:36 AM","beats":[{"speaker":"INCOMING CALL · NO LOCATION DATA","story":"SYSTEM UPDATE · 01:36. Prepaid mobile. No location data.\n\nCALLER: ‘Tell a girl’s parents that I’m sorry. Her name was Emily.’ He says they argued, he lost control, killed her, and hid her. Everyone thinks she is missing.\n\nHe starts to cry. ‘I want to end my life.’ Wind through a broken space. Water dripping.","question":"How do you begin?","choices":[["Ask directly if he plans to kill himself tonight and if he has something with him.","He confirms immediate danger but grows guarded.",8,0,0,1,-1],["Acknowledge his pain and let him talk before harder questions.","He talks more and mentions helping the family search. Time passes.",6,0,1,0,2],["Promise his message will reach her parents if he gives her location.","He realizes you are trading. You cannot promise secrecy; trust drops.",-8,0,0,0,-2]]},{"speaker":"BACKGROUND · RAGGED BREATHING","story":"Something metal shifts against concrete. He says he does not want police, only someone to listen. A supervisor is notified and a carrier location request begins.\n\nHe names Emily’s parents, Michael and Sarah Carter. He still has a photo from her birthday.","question":"How do you build trust and gather useful information?","choices":[["Ask him to describe the last place he and Emily were together.","He describes a quiet place they used to meet.",3,0,0,1,0],["Tell him her parents deserve the truth; ask him to stay while help is arranged.","He is wary of the word ‘help,’ but stays on the line.",6,0,0,0,1],["Be honest that officers must come to keep him safe.","He objects, but the line stays open and you gain a location clue.",5,0,0,1,-1]]},{"speaker":"BACKGROUND · A SLOW, STEADY DRIP","story":"He is near the old railway station, in a building where they used to meet. A carrier ping places him within 500 meters.\n\nCALLER: ‘She’s here. She’s been here the whole time. Will her parents ever forgive me?’","question":"What do you say?","choices":[["You cannot speak for them. The truth gives them a chance at peace.","He listens, shaking.",5,0,0,0,1],["Keep focus on him and ask what is around him.","He describes a broken stairwell window facing the tracks.",6,0,0,2,0],["Tell him grief will take time, but he can stay alive and tell them.","Your honest answer is heavy. A long pause follows.",-3,1,0,0,-1]]},{"speaker":"CALLER · ‘WILL YOU STAY WITH ME?’","story":"A faint buzz. Emily’s phone is lighting up; it is her mother calling.\n\nSYSTEM UPDATE · Units are staged within 500 meters, not yet on scene. The caller is still on the line.","question":"How do you keep him safe and help responders find him?","choices":[["Keep him with you, ask him to move away from danger, and describe the room.","He steps away from the metal object and describes the stairwell. Units are directed to him.",12,0,0,2,1],["Tell him police are already outside, though that is not confirmed.","He listens at the door. ‘You lied.’ The line goes dead.",-12,2,0,0,-3],["End the call and let officers search the radius.","The phone keeps buzzing as the call ends. Exact location is unknown.",-10,0,2,0,-2]]}]},{"title":"The Party Call","image":"assets/images/scenario4/party_response.jpg","time":"12:42 AM","beats":[{"speaker":"INCOMING CALL · ORCHARD LANE","story":"SYSTEM UPDATE · 00:42, Saturday. Unknown number. Orchard Lane. Two units free, one priority call pending.\n\nCALLER: ‘Something terrible is happening at a party! I did something stupid. They kept making fun of me. Send help for my friends.’ A car door closes. Then dead air. Callback captured.","question":"How do you respond to the disconnected call?","choices":[["Treat it as serious: send both units and make one calm callback.","Units arrive in six minutes. The callback rings out.",8,0,0,1,0],["Wait until a unit frees up for a welfare check.","The unit arrives late.",-8,0,8,0,0],["Call repeatedly and demand his name before sending anyone.","He does not answer, then his phone goes off.",-2,0,4,0,-2]]},{"speaker":"RADIO · OFFICER ON SCENE","story":"Fifteen juveniles are at the party, several drinking. Everyone says nothing happened. The lights flicker and the music is still playing. One girl is crying. The guest list says sixteen.","question":"What are your priorities?","choices":[["Check for injured people inside and outside; stage EMS.","A sweep finds blood in the backyard early.",8,0,0,2,0],["Get names and a headcount; hold everyone there.","The girl names Mark, but nobody has checked the yard yet.",6,0,3,2,0],["Separate teens to find out who made the call.","The teens close ranks. Time passes.",1,0,6,0,-1]]},{"speaker":"RADIO · MEDICAL RESPONSE REQUESTED","story":"A teen says Mark was mocked and left angry. He was not alone. Mark and Jake argued outside; something broke. Officers find blood in the backyard. Jake is 17 and also missing.","question":"What do you tell officers?","choices":[["Secure the scene, request EMS, search for both teens, broadcast descriptions.","EMS is staged and the search begins.",10,0,0,1,1],["Identify the anonymous caller before anything else.","Time goes to the caller. Jake’s condition worsens.",-4,0,6,0,-1],["Release intoxicated teens to parents to free officers.","A witness leaves with a parent and cannot be found again.",2,0,2,-1,-1]]},{"speaker":"SYSTEM · TWO POSSIBLE LOCATIONS","story":"SYSTEM UPDATE · 01:26. The same number calls again. ‘Jake wasn’t supposed to get hurt.’ The caller is near a gas station. A phone ping moves between Eastside Fuel and North Road Gas.","question":"How do you coordinate the response?","choices":[["Send a unit to each station, stage EMS, request an emergency location ping.","Mark is found quickly. Jake is in the car, conscious and bleeding.",12,0,0,2,1],["Send everything to Eastside Fuel, the closer one.","Mark is at the other station and is found later.",2,0,5,1,0],["Hold units until the ping returns, so sirens do not startle him.","The ping arrives, but Mark’s phone is already off.",4,0,2,0,0]]}]},{"title":"The Crying House","image":"assets/images/scenario5/crying_house.jpg","time":"11:48 PM","beats":[{"speaker":"INCOMING CALL · 43 CEDAR LANE","story":"SYSTEM UPDATE · 23:48. 43 Cedar Lane is listed as vacant.\n\nMRS. MARGARITA: ‘I think something is wrong next door. The family moved out last week. I saw a light upstairs and heard a child crying. I went inside to check.’ She found toys, but no child. Units ETA six minutes.","question":"She is alone inside a vacant house. What do you tell her?","choices":[["Tell her to leave immediately and wait outside in the light.","She moves toward the stairs. A floorboard creaks below.",10,0,0,1,1],["Ask her to follow the sound and report its location without touching anything.","The crying stops when she freezes and starts when she moves. She finds something under the bed.",2,1,0,1,1],["Tell her to search the room carefully for the child.","She tears through the room and closet. She is shaking.",-6,2,0,1,-1]]},{"speaker":"BACKGROUND · FOOTSTEPS BELOW","story":"She finds a small necklace under the bed. The crying comes from the pendant, then changes into a woman’s recorded voice: ‘Please… somebody help me…’ A floorboard creaks downstairs. Units are three minutes away.","question":"The pendant may be evidence, and someone may be downstairs. What now?","choices":[["Tell her to pick up the necklace and bring it outside.","Her fingerprints are on it, and the recording may restart.",-4,1,0,0,-1],["Tell her not to touch it and get ready to leave.","She steps back. The item remains for police.",8,0,0,0,1],["Ask her to stay near it and listen for more.","Footsteps get closer. The necklace is gone when police arrive.",-8,2,0,0,-2]]},{"speaker":"CALLER · WHISPERING","story":"Slow steps climb the stairs and stop at the landing. Mrs. Margarita cannot see who it is. The front door is at the bottom of the main stairs. Units are two minutes away.","question":"How can she stay safe?","choices":[["Lock herself in the child’s room, stay low, and keep the line open.","The steps stop at the door. Sirens sound; the person retreats.",10,0,0,0,1],["Go quickly down the main stairs to the front door.","She gets out, but someone sees her face from the kitchen.",4,2,0,1,0],["Hide in the closet and stay silent.","The closet handle turns, then stops when sirens start.",4,1,0,0,0]]},{"speaker":"OFFICER · REQUESTING A DESCRIPTION","story":"Police find staged toys; the family had no child. Missing woman Lena vanished three months ago. The pendant contains a recording device with many voices, if it remains. Mrs. Margarita remembers a man nearby wearing the same necklace.","question":"How do officers use her description?","choices":[["Broadcast it now: tall, dark jacket, pendant on a cord.","A unit finds a matching man within minutes.",8,0,0,3,1],["Take a full statement first, then broadcast a better description.","The description improves, but time passes and he is gone.",4,0,10,2,0],["Ask her to walk the street with an officer to look for him.","She is outside at night near the man she fears.",-6,2,0,1,-1]]}]}];
+const app = document.getElementById("app");
+const STORAGE_KEY = "911-every-second-matters-progress-v1";
+let PLAYER = {
+  screen: "title", unlocked: 1, passed: [], history: [],
+  call: 0, beat: 0, choices: false, message: "",
+  state: {}, last_choice: 0, sound: false
+};
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && Array.isArray(saved.passed)) {
+      PLAYER.passed = saved.passed.filter(n => Number.isInteger(n) && n >= 1 && n <= LEVELS.length);
+      PLAYER.history = Array.isArray(saved.history) ? saved.history : [];
+      PLAYER.sound = !!saved.sound;
+      let next = 1;
+      while (PLAYER.passed.includes(next)) next++;
+      PLAYER.unlocked = Math.min(LEVELS.length, next);
+    }
+  } catch (error) {}
+}
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      passed: PLAYER.passed, history: PLAYER.history, sound: PLAYER.sound
+    }));
+  } catch (error) {}
+}
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[ch])).replace(/\n/g, "<br>");
+}
+function button(label, action, value="", disabled=false, className="menu-choice") {
+  return '<button type="button" class="' + className + '" data-action="' + action +
+    '" data-value="' + safe(value) + '"' + (disabled ? " disabled" : "") + '>' + safe(label) + '</button>';
+}
+function page(body, extraClass="") {
+  document.body.className = extraClass;
+  app.innerHTML = body;
+}
+function titlePage() {
+  const art = "assets/images/title-screen.png";
+  const hasProgress = PLAYER.passed.length > 0 || PLAYER.unlocked > 1;
+  let body = '<section class="screen title-screen is-active"><img class="title-background" src="' + art + '" alt=""><div class="title-vignette"></div><div class="title-menu"><div class="title-subtitle">EVERY SECOND MATTERS</div>';
+  body += button("Start", "start");
+  body += button("Continue", "continue", "", !hasProgress);
+  body += button("Levels", "levels");
+  body += button("Sound: " + (PLAYER.sound ? "On" : "Off"), "sound");
+  body += button("How to play", "help");
+  body += '</div></section>';
+  page(body);
+}
+function levelsPage() {
+  const roman = ["I","II","III","IV","V"];
+  let cards = '<section class="screen levels-screen is-active"><header class="screen-header"><h1>Levels</h1>' +
+    button("Back","home","",false,"quiet-choice") + '</header><div class="level-list">';
+  LEVELS.forEach((level,i) => {
+    const opened = i < PLAYER.unlocked;
+    const state = opened ? "" : " is-locked";
+    const lock = opened ? "" : "<small>LOCKED</small>";
+    cards += '<div class="level-card' + state + '" style="background-image:linear-gradient(0deg,rgba(4,7,11,.94),rgba(4,7,11,.2)),url(' + level.image + ')">' +
+      '<span class="card-number">' + roman[i] + '</span><span class="card-name">' + safe(level.title) + '</span>' + lock;
+    if (opened) cards += button("Open level","start-level",i,false,"card-open");
+    cards += '</div>';
+  });
+  cards += '</div></section>';
+  page(cards);
+}
+function infoPage() {
+  page('<section class="screen help-screen is-active"><article class="help-copy"><header class="screen-header"><h1>How to play</h1>' +
+    button("Back","home","",false,"quiet-choice") + '</header>' +
+    '<p>Read each call update. When the response prompt appears, choose one of the three options.</p>' +
+    '<p>Your decisions change caller safety, response delay, information, trust, score, and the ending. Best and Partial endings unlock the next call.</p>' +
+    '<p>Use the numbered choice buttons. Sound is remembered for this session; no audio files are included.</p>' +
+    button("Reset progress","reset","",false,"quiet-choice") +
+    '</article></section>');
+}
+function statusPanel() {
+  const st = PLAYER.state;
+  const danger = st.danger || 0, info = st.info || 0;
+  const safety = danger >= 5 ? "CRITICAL" : danger >= 2 ? "AT RISK" : "UNCERTAIN";
+  const infoText = info >= 4 ? "STRONG" : info >= 2 ? "PARTIAL" : "LIMITED";
+  return '<aside class="status-panel"><h2>INCIDENT STATUS</h2><p>CALLER SAFETY <b>' + safety +
+    '</b></p><div class="status-rule"></div><p>RESPONSE DELAY <b>' + (st.delay || 0) +
+    ' MIN</b></p><p>INFORMATION <b>' + infoText + '</b></p><p>CALLER TRUST <b>' +
+    (st.trust || 0) + '</b></p><hr><p>LINE STATUS <b>OPEN</b></p></aside>';
+}
+function callPage() {
+  const level = LEVELS[PLAYER.call], beat = level.beats[PLAYER.beat];
+  const cssLevel = "level-" + (PLAYER.call + 1);
+  let body = '<section class="screen scenario-screen is-active ' + cssLevel + '"><img class="level-image" src="' +
+    level.image + '" alt=""><div class="level-vignette"></div><div class="film-grain"></div><div class="level-topline"><time>' +
+    safe(level.time) + '</time><span>LINE OPEN</span></div>';
+  body += statusPanel() + '<article class="narration-panel"><div class="speaker-name">' + safe(beat.speaker) +
+    '</div><div class="dialogue-lines">' + safe(beat.story) + '</div>';
+  if (PLAYER.message) body += '<div class="choice-result">' + safe(PLAYER.message) + '</div>';
+  if (PLAYER.choices) {
+    body += '<section class="response-area"><div class="response-label">YOUR RESPONSE</div><div class="decision-prompt">' +
+      safe(beat.question) + '</div><div class="choice-list">';
+    beat.choices.forEach((choice,i) => {
+      body += '<button type="button" class="choice-line" data-action="choose" data-value="' + i +
+        '"><span>' + (i+1) + '</span>' + safe(choice[0]) + '</button>';
+    });
+    body += '</div></section>';
+  } else {
+    body += '<section class="response-area"><div class="response-label">DISPATCH UPDATE</div><p class="decision-prompt">Read the update. Continue when you are ready to respond.</p>' +
+      button("Continue","reveal","",false,"advance-button") + '</section>';
+  }
+  body += '</article><footer class="level-footer">911 EMERGENCY OPERATIONS <span>STAY CALM · KEEP THE CALLER SAFE</span><span>DECISION ' +
+    (PLAYER.beat + 1) + ' / 4</span></footer></section>';
+  page(body, cssLevel);
+}
+function endingPage() {
+  const level = LEVELS[PLAYER.call], record = PLAYER.history[PLAYER.history.length - 1];
+  let body = '<section class="screen ending-screen is-active level-' + (PLAYER.call+1) +
+    '"><img class="level-image ending-image" src="' + level.image + '" alt=""><div class="ending-vignette"></div><article class="ending-copy"><div class="ending-quality">' +
+    safe(record.quality) + '</div><h1>' + safe(record.outcome) + '</h1><p>' + safe(record.result) +
+    '</p><div class="ending-score">Score <b>' + record.points + '</b></div><div class="ending-actions">';
+  if (record.quality !== "Bad" && PLAYER.call < LEVELS.length - 1) body += button("Next level","next","",false,"ending-button");
+  body += button("Retry","retry","",false,"ending-button") + button("Menu","home","",false,"ending-button") +
+    '</div></article></section>';
+  page(body);
+}
+function resultForCall() {
+  const idx = PLAYER.call, st = PLAYER.state, finalChoice = PLAYER.last_choice;
+  if (idx === 0) {
+    if (st.danger <= 1) return ["Best","HEARD IN TIME","She is found alive with minor injuries. The suspect is arrested.",25];
+    if (st.danger <= 4) return ["Partial","TOO MANY SECONDS","She is badly hurt, but alive. Officers secure the apartment.",20];
+    return ["Bad","THE QUIET LINE","Units arrive late or leave. She is critically injured and the man is gone.",0];
+  }
+  if (idx === 1) {
+    if (st.danger <= 2) return ["Best","QUIET UNTIL THEY CAME","Daniel and Mrs. Anna are safe. Officers identify the neighbor.",40];
+    if (st.danger <= 5) return ["Partial","HE KNEW MY NAME","Daniel is safe but shaken. Mrs. Anna is injured; the men escape for now.",30];
+    return ["Bad","THE WET RAIL","Dangerous choices leave Daniel and Mrs. Anna at risk as police arrive.",0];
+  }
+  if (idx === 2) {
+    if (finalChoice === 0) return ["Best","THE CONFESSION IS COMPLETE","Police reach him alive. Investigators find Emily.",50];
+    return ["Bad","THE CONNECTION IS LOST","He disconnects before an exact location is found. Police continue searching.",0];
+  }
+  if (idx === 3) {
+    if (st.delay <= 5 && finalChoice === 0) return ["Best","EVERYONE IS FOUND","Both are found. Jake gets medical help and Mark cooperates.",40];
+    if (st.delay <= 12) return ["Partial","ONE FRIEND IS STILL MISSING","Mark is found, but Jake’s location is still unknown.",10];
+    return ["Bad","THE LOST OPPORTUNITY","Help came late and Jake’s condition worsens.",0];
+  }
+  if (st.danger >= 4) return ["Bad","THE OPEN DOOR","Mrs. Margarita is confronted and injured; the man escapes.",0];
+  if (st.evidence < 0 || st.delay >= 10) return ["Partial","THE SOUND WITHOUT A SOURCE","Mrs. Margarita is safe, but evidence is lost or the lead arrives too late.",25];
+  return ["Best","HE WAS WEARING IT","She is safe, the recording device is recovered, and a suspect is located.",40];
+}
+function recordEnding() {
+  const result = resultForCall();
+  const record = {call:LEVELS[PLAYER.call].title,quality:result[0],outcome:result[1],result:result[2],points:PLAYER.state.points+result[3]};
+  PLAYER.history.push(record);
+  if (record.quality !== "Bad") {
+    if (!PLAYER.passed.includes(PLAYER.call+1)) PLAYER.passed.push(PLAYER.call+1);
+    PLAYER.unlocked = Math.max(PLAYER.unlocked,Math.min(LEVELS.length,PLAYER.call+2));
+  }
+  saveProgress();
+}
+function beginCall(number) {
+  PLAYER.call = number; PLAYER.beat = 0; PLAYER.choices = false; PLAYER.message = "";
+  PLAYER.last_choice = 0;
+  PLAYER.state = {points:0,danger:0,delay:0,info:0,trust:0,evidence:0};
+  PLAYER.screen = "call"; render();
+}
+function handleAction(action,value) {
+  if (action === "home") { PLAYER.screen = "title"; }
+  else if (action === "start") { beginCall(0); return; }
+  else if (action === "continue") {
+    let next = 0;
+    while (next < PLAYER.unlocked && PLAYER.passed.includes(next+1)) next++;
+    beginCall(Math.min(next,PLAYER.unlocked-1)); return;
+  }
+  else if (action === "levels") PLAYER.screen = "levels";
+  else if (action === "help") PLAYER.screen = "help";
+  else if (action === "sound") { PLAYER.sound = !PLAYER.sound; saveProgress(); PLAYER.screen = "title"; }
+  else if (action === "reset") {
+    PLAYER.unlocked = 1; PLAYER.passed = []; PLAYER.history = []; PLAYER.screen = "title"; saveProgress();
+  }
+  else if (action === "start-level") {
+    const number = Number(value);
+    if (Number.isInteger(number) && number >= 0 && number < PLAYER.unlocked) { beginCall(number); return; }
+    PLAYER.screen = "levels";
+  }
+  else if (action === "reveal") { PLAYER.choices = true; PLAYER.screen = "call"; }
+  else if (action === "choose") {
+    const number = Number(value), beat = LEVELS[PLAYER.call].beats[PLAYER.beat];
+    if (!Number.isInteger(number) || number < 0 || number >= beat.choices.length) return;
+    const choice = beat.choices[number];
+    PLAYER.last_choice = number; PLAYER.message = choice[1];
+    PLAYER.state.points += choice[2]; PLAYER.state.danger += choice[3];
+    PLAYER.state.delay += choice[4]; PLAYER.state.info += choice[5];
+    PLAYER.state.trust += choice[6];
+    if (PLAYER.beat === LEVELS[PLAYER.call].beats.length-1) {
+      recordEnding(); PLAYER.screen = "ending";
+    } else {
+      PLAYER.beat++; PLAYER.choices = false; PLAYER.screen = "call";
+    }
+  }
+  else if (action === "next") { beginCall(Math.min(PLAYER.call+1,PLAYER.unlocked-1)); return; }
+  else if (action === "retry") { beginCall(PLAYER.call); return; }
+  render();
+}
+function render() {
+  if (PLAYER.screen === "levels") levelsPage();
+  else if (PLAYER.screen === "help") infoPage();
+  else if (PLAYER.screen === "call") callPage();
+  else if (PLAYER.screen === "ending") endingPage();
+  else titlePage();
+}
+app.addEventListener("click", event => {
+  const target = event.target.closest("[data-action]");
+  if (!target || target.disabled) return;
+  handleAction(target.dataset.action,target.dataset.value || "");
+});
+loadProgress();
+render();
+</script>
+</body>
+</html>
