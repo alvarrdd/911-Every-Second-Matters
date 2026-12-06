@@ -266,8 +266,8 @@ function safe(value) {
   }[ch])).replace(/\n/g, "<br>");
 }
 function button(label, action, value="", disabled=false, className="menu-choice") {
-  return '<button type="button" class="' + className + '" data-action="' + action +
-    '" data-value="' + safe(value) + '"' + (disabled ? " disabled" : "") + '>' + safe(label) + '</button>';
+  return '<form><button type="button" class="' + className + '" data-action="' + action +
+    '" data-value="' + safe(value) + '"' + (disabled ? " disabled" : "") + '>' + safe(label) + '</button></form>';
 }
 function page(body, extraClass="") {
   document.body.className = extraClass;
