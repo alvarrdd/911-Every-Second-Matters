@@ -68,4 +68,6 @@ Measured by source-file bytes, excluding images, fonts, the report, README, and 
 
 ## Team
 
-Add the three team members' names here before submission. Their names were not included in the project files available for this update.
+Elen Vardanyan
+Alvard Grigoryan
+Anahit Torosyan
