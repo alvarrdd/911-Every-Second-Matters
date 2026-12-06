@@ -167,10 +167,11 @@ button:focus-visible { outline: 1px solid var(--amber); outline-offset: 4px; }
 
 /* Python-served, JavaScript-free screen layout */
 .title-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.title-screen::after { content: ""; position: absolute; z-index: 1; top: 13%; left: 25%; width: 50%; height: 9%; pointer-events: none; background: rgba(8, 13, 23, .42); filter: blur(18px); }
+.title-menu { position: relative; z-index: 2; }
 .title-screen { position: fixed; }
 .title-menu { width: min(330px, calc(100vw - 40px)); padding: 20px 28px 24px; background: rgba(5, 8, 13, .56); border: 1px solid rgba(236,235,229,.2); }
 .title-mark { margin: 0 auto 8px; color: #f2eee5; text-align: center; font: 700 clamp(62px, 11vw, 108px)/.95 Georgia, serif; letter-spacing: -.08em; }
-.title-subtitle { margin: 0 0 24px; color: var(--amber); text-align: center; font: 10px var(--mono); letter-spacing: .28em; }
 .title-menu form, .level-card form, .ending-actions form { margin: 0; }
 .title-menu form button, .screen-header form button { width: 100%; }
 .title-menu form button { text-align: center; }
