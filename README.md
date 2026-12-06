@@ -1,17 +1,17 @@
 # 911: Every Second Matters
 
-A fictional emergency call simulator with a console version and an optional browser interface.
+A fictional emergency call simulator with a browser interface and a console version.
 
 ## Which version to present
 
-Present `main.py` for the console-app rubric. It uses `print()` and `input()` and contains the playable scenarios, branching choices, scoring, history, and operator statistics. The browser interface is an optional extra; it does not replace the console submission.
+The browser interface is the visual version: it uses HTML forms and CSS, with Python handling the game logic and page responses. There is no JavaScript or third-party package. The console version is also available in `main.py`. If your instructor specifically requires a console demonstration, run that version; otherwise, present the browser interface and explain that its decisions and scoring are handled by Python.
 
 ## Requirements
 
 - Python 3 (`python3` on macOS or Linux; `py` or `python` on Windows)
 - No third-party packages are needed.
 
-The console version uses only built-in Python features and has no import statements. The optional browser version uses Python's standard-library HTTP server and HTML form handling.
+The console version uses built-in Python features and has no import statements. The browser server uses Python's standard-library HTTP server and form handling. Neither version needs third-party packages.
 
 ## Run the console version
 
@@ -52,7 +52,7 @@ Then open [http://localhost:8000](http://localhost:8000) and leave the server ru
 
 ## Known limitations
 
-- The console version displays the story and choices as text; it does not show the images as a graphical interface.
+- The console version displays the story and choices as text. The browser interface displays the supplied images.
 - The browser and console interfaces are separate implementations, so later scenario edits need to be kept in sync.
 - Call history is plain text stored locally on the computer running the game. It is not shared between devices.
 - The scenarios are fictional and are not a substitute for emergency-dispatcher training.
@@ -68,4 +68,6 @@ Measured by source-file bytes, excluding images, fonts, the report, README, and 
 
 ## Team
 
-Add the three team members' names here before submission. Their names were not included in the project files available for this update.
+Alvard Grigoryan  
+Elen Vardanyan  
+Anahit Torosyan
